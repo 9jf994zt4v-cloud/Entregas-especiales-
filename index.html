@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestras Entregas • Bitácora & Día del Aviador</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Letra manuscrita cálida como en el PPT + fuentes editoriales limpias -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pergamino: '#FAF6EE',
+            crema: '#F3ECE0',
+            cremaOscuro: '#E7DEC8',
+            salvia: '#8C9A76',
+            salviaOscuro: '#6B7B58',
+            salviaClaro: '#E6ECE0',
+            tierra: '#4A4D3E',
+            tierraSuave: '#6E7160',
+            bronce: '#B09866',
+            fachAzul: '#2C3E50'
+          },
+          fontFamily: {
+            cursiva: ['"Dancing Script"', 'cursive'],
+            editorial: ['"Lora"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Textura sutil de papel cálido */
+    body {
+      background-color: #FAF6EE;
+      background-image: radial-gradient(#dcd3c1 0.65px, transparent 0.65px), radial-gradient(#dcd3c1 0.65px, #FAF6EE 0.65px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: #4A4D3E;
+    }
+
+    /* Sombra suave tipo tarjeta física */
+    .card-papel {
+      background: linear-gradient(180deg, #FFFDF9 0%, #F7F1E5 100%);
+      box-shadow: 0 10px 25px -5px rgba(74, 77, 62, 0.08), 0 4px 10px -2px rgba(74, 77, 62, 0.04);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-papel:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -6px rgba(74, 77, 62, 0.14), 0 6px 14px -3px rgba(107, 123, 88, 0.1);
+    }
+
+    /* Sello postal aeronáutico */
+    .sello-postal {
+      border: 1.5px dashed #8C9A76;
+      background-color: rgba(230, 236, 224, 0.55);
+    }
+
+    /* Animación suave de entrada */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.5s ease-out forwards;
+    }
+
+    /* Animación de sacudida suave si falla la fecha */
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeGentle 0.4s ease-in-out;
+    }
+
+    /* Confeti sutil en tonos salvia y bronce al desbloquear */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall 2.6s ease-out forwards;
+    }
+
+    /* Estilos de impresión para cuando quiera guardar una carta en PDF */
+    @media print {
+      body * { visibility: hidden; }
+      #modal-lectura, #modal-lectura * { visibility: visible; }
+      #modal-lectura {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-salviaClaro selection:text-tierra">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA INICIAL: CONTROL DE VUELO / VERIFICACIÓN DE FECHA CLAVE      -->
+  <!-- ===================================================================== -->
+  <section id="pantalla-bloqueo" class="fixed inset-0 z-40 bg-pergamino overflow-y-auto flex items-center justify-center p-4 sm:p-6 transition-all duration-700"
+    style="background-image: radial-gradient(#dcd3c1 0.65px, transparent 0.65px), radial-gradient(#dcd3c1 0.65px, #FAF6EE 0.65px); background-size: 26px 26px; background-position: 0 0, 13px 13px;">
+
+    <!-- Ramas decorativas estilo PPT en las esquinas -->
+    <svg class="hidden sm:block fixed top-0 left-0 w-44 h-44 text-salvia/25 pointer-events-none" viewBox="0 0 200 200" fill="none">
+      <path d="M-10 10 C 40 40, 85 95, 130 165" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="42" cy="40" rx="16" ry="7" transform="rotate(-25 42 40)" fill="currentColor"/>
+      <ellipse cx="32" cy="65" rx="15" ry="7" transform="rotate(35 32 65)" fill="currentColor"/>
+      <ellipse cx="75" cy="75" rx="18" ry="8" transform="rotate(-20 75 75)" fill="currentColor"/>
+      <ellipse cx="64" cy="105" rx="16" ry="7" transform="rotate(40 64 105)" fill="currentColor"/>
+    </svg>
+    <svg class="hidden sm:block fixed bottom-0 right-0 w-44 h-44 text-salvia/25 pointer-events-none transform rotate-180" viewBox="0 0 200 200" fill="none">
+      <path d="M-10 10 C 40 40, 85 95, 130 165" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="42" cy="40" rx="16" ry="7" transform="rotate(-25 42 40)" fill="currentColor"/>
+      <ellipse cx="32" cy="65" rx="15" ry="7" transform="rotate(35 32 65)" fill="currentColor"/>
+      <ellipse cx="75" cy="75" rx="18" ry="8" transform="rotate(-20 75 75)" fill="currentColor"/>
+    </svg>
+
+    <!-- Tarjeta estilo Pase de Abordaje / Control de Cabina -->
+    <div id="tarjeta-checkin" class="max-w-md w-full rounded-3xl bg-gradient-to-b from-[#FFFDF9] to-[#F4EDE0] border-2 border-salvia/45 shadow-2xl overflow-hidden animate-fade-up relative z-10">
+      <!-- Franja superior aeronáutica -->
+      <div class="bg-salviaOscuro text-pergamino px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-6 h-4 text-pergamino" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 10 C 12 10, 18 14, 24 18 L 10 18 C 6 18, 4 15, 2 10 Z" fill="currentColor" fill-opacity="0.2"/>
+            <path d="M62 10 C 52 10, 46 14, 40 18 L 54 18 C 58 18, 60 15, 62 10 Z" fill="currentColor" fill-opacity="0.2"/>
+            <circle cx="32" cy="16" r="5" />
+          </svg>
+          <span class="text-[11px] font-bold uppercase tracking-widest">Control de Vuelo • FACH</span>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold tracking-wider uppercase">Acceso Privado</span>
+      </div>
+
+      <!-- Cuerpo del reto -->
+      <div class="p-6 sm:p-8 text-center">
+        <p class="text-[11px] font-bold uppercase tracking-widest text-bronce mb-1">Verificación de Piloto</p>
+        <h1 class="font-cursiva text-4xl sm:text-5xl text-salviaOscuro font-bold mb-2">
+          Antes de despegar...
+        </h1>
+        <p class="font-editorial text-xs sm:text-sm text-tierraSuave italic mb-6">
+          “Para abrir nuestro buzón de entregas y cartas secretas, demuestra que recuerdas nuestra fecha clave.”
+        </p>
+
+        <!-- Pregunta secreta personalizable -->
+        <div class="bg-salviaClaro/65 border border-salvia/35 rounded-2xl p-4 mb-5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-salviaOscuro block mb-1">Pregunta de seguridad</span>
+          <p id="texto-pregunta-secreta" class="font-editorial text-base sm:text-lg font-semibold text-tierra">
+            ¿Qué día y mes comenzó nuestra historia?
+          </p>
+        </div>
+
+        <!-- Selector elegante de Día y Mes -->
+        <form id="form-verificar-fecha" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3 text-left">
+            <div>
+              <label for="select-dia" class="block text-[11px] font-bold uppercase tracking-wider text-tierraSuave mb-1.5 ml-1">Día</label>
+              <select id="select-dia" required
+                class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-cremaOscuro text-tierra font-bold text-base focus:outline-none focus:border-salviaOscuro transition cursor-pointer">
+                <option value="">Elegir día...</option>
+              </select>
+            </div>
+            <div>
+              <label for="select-mes" class="block text-[11px] font-bold uppercase tracking-wider text-tierraSuave mb-1.5 ml-1">Mes</label>
+              <select id="select-mes" required
+                class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-cremaOscuro text-tierra font-bold text-base focus:outline-none focus:border-salviaOscuro transition cursor-pointer">
+                <option value="">Elegir mes...</option>
+                <option value="01">Enero</option>
+                <option value="02">Febrero</option>
+                <option value="03">Marzo</option>
+                <option value="04">Abril</option>
+                <option value="05">Mayo</option>
+                <option value="06">Junio</option>
+                <option value="07">Julio</option>
+                <option value="08">Agosto</option>
+                <option value="09">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Caja de pista cariñosa (oculta hasta que se equivoque) -->
+          <div id="caja-pista" class="hidden rounded-2xl bg-[#FDF4E7] border border-bronce/50 p-3.5 text-xs text-tierra text-left flex items-start gap-2.5">
+            <span class="text-base leading-none">💌</span>
+            <div>
+              <p class="font-bold text-bronce uppercase tracking-wider text-[10px]">¡Casi, mi amor! Aquí tienes una pista:</p>
+              <p id="texto-pista-secreta" class="mt-0.5 leading-relaxed">Piensa en ese día especial que cambió todo para nosotros...</p>
+            </div>
+          </div>
+
+          <!-- Mensaje de éxito / Despegue Autorizado -->
+          <div id="caja-exito" class="hidden rounded-2xl bg-salviaClaro border border-salvia p-3.5 text-xs text-salviaOscuro font-bold">
+            ✈️ ¡Despegue autorizado! Bienvenido a nuestras entregas, mi amor...
+          </div>
+
+          <button type="submit" id="btn-desbloquear"
+            class="w-full py-3.5 px-6 rounded-2xl bg-salviaOscuro hover:bg-tierra text-pergamino font-bold text-sm shadow-lg transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+            <span>Verificar y abrir bitácora</span>
+            <svg class="w-4 h-4 transform rotate-45" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Línea troquelada estilo boleto aéreo -->
+        <div class="mt-6 pt-4 border-t border-dashed border-salvia/50 flex items-center justify-between text-[11px] text-tierraSuave">
+          <span>VUELO: #NOSOTROS-02</span>
+          <button type="button" onclick="abrirModalEditora()" class="underline hover:text-salviaOscuro transition">
+            Soy la autora (Editar)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR PRINCIPAL DE LA BITÁCORA (Se muestra al desbloquear) -->
+  <div id="contenido-bitacora" class="hidden flex-col justify-between min-h-screen">
+  <!-- DECORACIÓN SUPERIOR: Ramitas de salvia y ruta de vuelo sutil -->
+  <div class="relative overflow-hidden">
+    <!-- Rama orgánica izquierda (estilo PPT) -->
+    <svg class="hidden md:block absolute top-0 left-0 w-44 h-44 text-salvia/25 pointer-events-none" viewBox="0 0 200 200" fill="none">
+      <path d="M-10 10 C 40 40, 85 95, 130 165" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="42" cy="40" rx="16" ry="7" transform="rotate(-25 42 40)" fill="currentColor"/>
+      <ellipse cx="32" cy="65" rx="15" ry="7" transform="rotate(35 32 65)" fill="currentColor"/>
+      <ellipse cx="75" cy="75" rx="18" ry="8" transform="rotate(-20 75 75)" fill="currentColor"/>
+      <ellipse cx="64" cy="105" rx="16" ry="7" transform="rotate(40 64 105)" fill="currentColor"/>
+      <ellipse cx="106" cy="116" rx="15" ry="7" transform="rotate(-15 106 116)" fill="currentColor"/>
+      <ellipse cx="96" cy="144" rx="14" ry="6" transform="rotate(45 96 144)" fill="currentColor"/>
+    </svg>
+
+    <!-- Rama orgánica derecha -->
+    <svg class="hidden md:block absolute top-0 right-0 w-44 h-44 text-salvia/25 pointer-events-none transform scale-x-[-1]" viewBox="0 0 200 200" fill="none">
+      <path d="M-10 10 C 40 40, 85 95, 130 165" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="42" cy="40" rx="16" ry="7" transform="rotate(-25 42 40)" fill="currentColor"/>
+      <ellipse cx="32" cy="65" rx="15" ry="7" transform="rotate(35 32 65)" fill="currentColor"/>
+      <ellipse cx="75" cy="75" rx="18" ry="8" transform="rotate(-20 75 75)" fill="currentColor"/>
+      <ellipse cx="64" cy="105" rx="16" ry="7" transform="rotate(40 64 105)" fill="currentColor"/>
+    </svg>
+
+    <!-- ENCABEZADO / PORTADA ÍNTIMA -->
+    <header class="max-w-4xl mx-auto px-5 pt-10 pb-8 text-center relative z-10 animate-fade-up">
+      <!-- Emblema minimalista Alas de Aviador + Escuela de Especialidades FACH -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-salviaClaro/90 border border-salvia/40 text-salviaOscuro text-xs font-semibold tracking-wider uppercase mb-5 shadow-sm">
+        <!-- SVG Alas minimalistas con estrella -->
+        <svg class="w-6 h-4 text-salviaOscuro" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 10 C 12 10, 18 14, 24 18 L 10 18 C 6 18, 4 15, 2 10 Z" fill="currentColor" fill-opacity="0.15"/>
+          <path d="M6 15 L 22 18" />
+          <path d="M62 10 C 52 10, 46 14, 40 18 L 54 18 C 58 18, 60 15, 62 10 Z" fill="currentColor" fill-opacity="0.15"/>
+          <path d="M58 15 L 42 18" />
+          <circle cx="32" cy="16" r="5" />
+          <path d="M32 12.5 L 33 15 L 35.5 15 L 33.5 16.5 L 34.2 19 L 32 17.5 L 29.8 19 L 30.5 16.5 L 28.5 15 L 31 15 Z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Bitácora de Vuelo & Entregas • Escuela de Especialidades</span>
+      </div>
+
+      <!-- Título principal estilo manuscrito del PPT -->
+      <h1 class="font-cursiva text-5xl sm:text-6xl md:text-7xl text-salviaOscuro font-bold tracking-tight mb-3 drop-shadow-sm">
+        Nuestras Entregas
+      </h1>
+
+      <p class="font-editorial text-base sm:text-lg text-tierraSuave max-w-xl mx-auto leading-relaxed italic">
+        “Un rincón hecho especialmente para ti, para guardar cada carta que te he enviado y todas las que aún nos quedan por escribir en este vuelo juntos.”
+      </p>
+
+      <!-- Línea decorativa de ruta aérea -->
+      <div class="flex items-center justify-center gap-3 my-6 max-w-md mx-auto">
+        <span class="h-[1px] flex-1 border-t border-dashed border-salvia/60"></span>
+        <svg class="w-5 h-5 text-bronce transform rotate-45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>
+        <span class="h-[1px] flex-1 border-t border-dashed border-salvia/60"></span>
+      </div>
+
+      <!-- Banner conmemorativo Día del Aviador (12 de diciembre) -->
+      <div class="max-w-2xl mx-auto rounded-2xl bg-gradient-to-r from-salviaClaro via-crema to-salviaClaro border border-salvia/40 p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3 text-left">
+          <div class="w-11 h-11 rounded-xl bg-salviaOscuro text-pergamino flex flex-col items-center justify-center shrink-0 shadow-inner">
+            <span class="text-[10px] uppercase tracking-wider font-semibold leading-none">DIC</span>
+            <span class="text-lg font-bold leading-tight">12</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-salviaOscuro">Edición Especial • Día del Aviador</span>
+            </div>
+            <p class="text-xs sm:text-sm text-tierra/90 mt-0.5">
+              Celebrando tu vocación, tu esfuerzo en la FACH y lo orgullosa que estoy de ti.
+            </p>
+          </div>
+        </div>
+        <button onclick="abrirEntregaPorId('entrega-03')" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-salviaOscuro hover:bg-tierra text-pergamino text-xs font-semibold transition shadow-sm shrink-0">
+          Leer carta especial ✈️
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL: ARCHIVO DE ENTREGAS -->
+  <main class="max-w-4xl w-full mx-auto px-5 pb-16 flex-1">
+    <!-- Barra de filtros y contador -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-cremaOscuro">
+      <div>
+        <h2 class="text-lg font-bold text-tierra flex items-center gap-2">
+          <span>Buzón de Entregas Guardadas</span>
+          <span id="contador-entregas" class="px-2.5 py-0.5 text-xs rounded-full bg-salviaClaro text-salviaOscuro font-semibold">3</span>
+        </h2>
+        <p class="text-xs text-tierraSuave">Haz clic sobre cualquier entrega para abrirla completa o descargarla.</p>
+      </div>
+
+      <!-- Filtro rápido por formato -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="filtrarEntregas('todas')" data-filtro="todas" class="btn-filtro active px-3 py-1.5 rounded-xl text-xs font-semibold bg-salviaOscuro text-pergamino transition">
+          Todas
+        </button>
+        <button onclick="filtrarEntregas('pdf')" data-filtro="pdf" class="btn-filtro px-3 py-1.5 rounded-xl text-xs font-semibold bg-crema text-tierraSuave hover:bg-cremaOscuro transition">
+          Documento / PDF
+        </button>
+        <button onclick="filtrarEntregas('flyer')" data-filtro="flyer" class="btn-filtro px-3 py-1.5 rounded-xl text-xs font-semibold bg-crema text-tierraSuave hover:bg-cremaOscuro transition">
+          Flyer / Afiche
+        </button>
+        <button onclick="filtrarEntregas('carta')" data-filtro="carta" class="btn-filtro px-3 py-1.5 rounded-xl text-xs font-semibold bg-crema text-tierraSuave hover:bg-cremaOscuro transition">
+          Cartas
+        </button>
+      </div>
+    </div>
+
+    <!-- Grid de tarjetas de entregas -->
+    <div id="grid-entregas" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Las tarjetas se renderizan dinámicamente con JavaScript -->
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA + ACCESO DISCRETO AL MODO EDITORA -->
+  <footer class="border-t border-cremaOscuro bg-crema/60 py-6 px-5">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="font-cursiva text-2xl text-salviaOscuro">Siempre contigo, en tierra y en el aire</p>
+        <p class="text-xs text-tierraSuave mt-0.5">Archivo personal de cartas y entregas • Hecho con todo mi amor</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalEditora()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pergamino hover:bg-salviaClaro border border-salvia/50 text-salviaOscuro text-xs font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Agregar nueva entrega (Para mí)</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+  </div><!-- Cierre de #contenido-bitacora -->
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: VISOR DE ENTREGA (PDF, FLYER O CARTA COMPLETA)               -->
+  <!-- ===================================================================== -->
+  <div id="modal-lectura" class="fixed inset-0 z-50 hidden bg-tierra/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-pergamino border-2 border-cremaOscuro rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto animate-fade-up relative">
+      <!-- Barra superior del modal -->
+      <div class="bg-crema px-5 py-3.5 border-b border-cremaOscuro flex items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2">
+          <span id="modal-badge-numero" class="px-2.5 py-1 rounded-lg bg-salviaOscuro text-pergamino text-xs font-bold">Entrega #01</span>
+          <span id="modal-badge-tipo" class="px-2.5 py-1 rounded-lg bg-salviaClaro text-salviaOscuro text-xs font-semibold">Formato PDF</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="window.print()" title="Imprimir o Guardar como PDF" class="p-2 rounded-xl hover:bg-cremaOscuro text-tierraSuave hover:text-tierra transition text-xs font-medium flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            <span class="hidden sm:inline">Guardar PDF</span>
+          </button>
+          <button onclick="cerrarModalLectura()" class="p-2 rounded-xl hover:bg-cremaOscuro text-tierra transition" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuerpo de la carta / PDF / Flyer -->
+      <div id="modal-contenido-cuerpo" class="p-6 sm:p-10 max-h-[75vh] overflow-y-auto">
+        <!-- Se llena dinámicamente según el tipo (PDF editorial, Flyer visual o Carta) -->
+      </div>
+
+      <!-- Pie del modal: Botón para avisarle por WhatsApp o Correo -->
+      <div class="bg-crema/80 px-5 py-4 border-t border-cremaOscuro flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+        <span class="text-xs text-tierraSuave">¿Quieres avisarle que revise esta entrega?</span>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button id="btn-notificar-wsp" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5D7A58] hover:bg-[#4B6447] text-white text-xs font-semibold transition shadow-sm">
+            <span>Avisar por WhatsApp</span>
+          </button>
+          <button id="btn-notificar-mail" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-pergamino hover:bg-cremaOscuro border border-salvia/50 text-tierra text-xs font-semibold transition">
+            <span>Avisar por Correo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PANEL PRIVADO PARA QUE ELLA AGREGUE O EDITE ENTREGAS         -->
+  <!-- ===================================================================== -->
+  <div id="modal-editora" class="fixed inset-0 z-50 hidden bg-tierra/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-pergamino border-2 border-salvia/50 rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden my-auto animate-fade-up">
+      <div class="bg-salviaOscuro text-pergamino px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Tu Rincón de Editora • Personalización</h3>
+          <p class="text-xs text-salviaClaro">Agrega cartas o edita la pregunta secreta de entrada.</p>
+        </div>
+        <button onclick="cerrarModalEditora()" class="p-1.5 rounded-xl hover:bg-white/15 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Pestañas del Modo Editora: 1) Nueva Carta | 2) Configurar Reto Inicial -->
+      <div class="bg-crema px-6 pt-3 border-b border-cremaOscuro flex items-center gap-2">
+        <button type="button" id="tab-btn-cartas" onclick="cambiarTabEditora('cartas')"
+          class="px-4 py-2 rounded-t-xl text-xs font-bold bg-pergamino text-salviaOscuro border-t border-x border-cremaOscuro -mb-[1px]">
+          ✉️ Nueva Carta / Entrega
+        </button>
+        <button type="button" id="tab-btn-reto" onclick="cambiarTabEditora('reto')"
+          class="px-4 py-2 rounded-t-xl text-xs font-semibold text-tierraSuave hover:text-tierra">
+          🔐 Fecha Secreta Inicial
+        </button>
+      </div>
+
+      <!-- TAB 1: FORMULARIO NUEVA ENTREGA -->
+      <form id="form-nueva-entrega" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-tierra mb-1">Número / Etiqueta</label>
+            <input type="text" id="input-numero" placeholder="Ej: Entrega #04" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-tierra mb-1">Fecha</label>
+            <input type="text" id="input-fecha" placeholder="Ej: 12 de Diciembre, 2026" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-tierra mb-1">Formato de la entrega</label>
+            <select id="input-tipo" onchange="toggleCamposEspeciales()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+              <option value="carta">Carta / Texto bonito</option>
+              <option value="pdf">Documento / PDF</option>
+              <option value="flyer">Flyer / Afiche visual</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-tierra mb-1">Insignia especial (opcional)</label>
+            <input type="text" id="input-insignia" placeholder="Ej: Día del Aviador • Nueva"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-tierra mb-1">Título de la entrega</label>
+          <input type="text" id="input-titulo" placeholder="Ej: Lo que sentí al verte con tu uniforme..." required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+        </div>
+
+        <!-- Campo opcional para enlace a Google Drive / PDF o imagen de Flyer -->
+        <div id="campo-enlace-externo" class="bg-salviaClaro/50 p-3.5 rounded-2xl border border-salvia/30 space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-salviaOscuro mb-1">
+              Enlace a tu PDF o Imagen (Google Drive, Canva, etc.) — Opcional
+            </label>
+            <input type="url" id="input-enlace" placeholder="https://drive.google.com/..."
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-cremaOscuro text-xs text-tierra focus:outline-none focus:border-salviaOscuro">
+            <p class="text-[11px] text-tierraSuave mt-1">
+              Si ya tienes tu PDF o Flyer subido a Drive/Canva, pega aquí el enlace para que se abra directo desde la tarjeta.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-salviaOscuro mb-1">
+              O sube una foto / captura de tu Flyer desde tu celular:
+            </label>
+            <input type="file" id="input-imagen-archivo" accept="image/*"
+              class="w-full text-xs text-tierra file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-salviaOscuro file:text-pergamino hover:file:bg-tierra">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-tierra mb-1">Texto de la carta / dedicatoria</label>
+          <textarea id="input-contenido" rows="5" required placeholder="Escribe aquí todo lo que le quieres decir (puedes separar párrafos con Enter)..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-tierra mb-1">Frase final / Firma manuscrita</label>
+          <input type="text" id="input-firma" value="Te elegiría todos los días, tu polola ❤️"
+            class="w-full px-3.5 py-2 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-cremaOscuro">
+          <button type="button" onclick="exportarCodigoEntregas()" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-crema hover:bg-cremaOscuro text-tierra text-xs font-semibold transition">
+            Copiar respaldo de mis cartas
+          </button>
+          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-salviaOscuro hover:bg-tierra text-pergamino text-xs font-bold shadow-md transition">
+            Guardar en la Bitácora ✨
+          </button>
+        </div>
+      </form>
+
+      <!-- TAB 2: FORMULARIO CONFIGURAR RETO DE FECHA SECRETA -->
+      <form id="form-config-reto" class="hidden p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="bg-salviaClaro/60 border border-salvia/35 rounded-2xl p-3.5 text-xs text-tierra">
+          Aquí puedes definir la pregunta y la fecha exacta (día y mes) que él debe adivinar para entrar a leer sus cartas.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-tierra mb-1">Pregunta secreta que verá al entrar</label>
+          <input type="text" id="config-pregunta" required placeholder="Ej: ¿Qué día y mes comenzó nuestra historia?"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-tierra mb-1">Día correcto</label>
+            <select id="config-dia" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-tierra mb-1">Mes correcto</label>
+            <select id="config-mes" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro">
+              <option value="01">Enero (01)</option>
+              <option value="02">Febrero (02)</option>
+              <option value="03">Marzo (03)</option>
+              <option value="04">Abril (04)</option>
+              <option value="05">Mayo (05)</option>
+              <option value="06">Junio (06)</option>
+              <option value="07">Julio (07)</option>
+              <option value="08">Agosto (08)</option>
+              <option value="09">Septiembre (09)</option>
+              <option value="10">Octubre (10)</option>
+              <option value="11">Noviembre (11)</option>
+              <option value="12">Diciembre (12)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-tierra mb-1">Pista cariñosa (aparece si se equivoca)</label>
+          <textarea id="config-pista" rows="2" required placeholder="Ej: ¡Casi! Acuérdate de ese día en enero/mayo..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cremaOscuro text-sm text-tierra focus:outline-none focus:border-salviaOscuro"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-cremaOscuro flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button type="button" onclick="probarPantallaBloqueo()"
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-crema hover:bg-cremaOscuro text-tierra text-xs font-semibold transition">
+            🔒 Probar pantalla de bloqueo
+          </button>
+          <button type="submit"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-salviaOscuro hover:bg-tierra text-pergamino text-xs font-bold shadow-md transition">
+            Guardar fecha secreta ❤️
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+  <div id="toast-mensaje" class="fixed bottom-5 right-5 z-50 hidden bg-tierra text-pergamino px-4 py-3 rounded-2xl shadow-xl text-xs font-medium flex items-center gap-2.5 animate-fade-up">
+    <span id="toast-texto">Listo</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATOS INICIALES DE TUS ENTREGAS
+    // Puedes editar estos textos directamente aquí o agregar más desde la página
+    // =========================================================================
+    const ENTREGAS_INICIALES = [
+      {
+        id: 'entrega-01',
+        numero: 'Entrega #01',
+        fecha: 'Primera Entrega • Archivo PDF',
+        tipo: 'pdf',
+        insignia: 'Formato Documento / PDF',
+        titulo: 'El día que empezó este vuelo',
+        resumen: 'La primera entrega que te preparé en formato documento para acompañarte en este camino y recordarte cuánto creo en ti.',
+        contenido: `Mi amor,\n\nQuise guardar esta primera entrega aquí porque fue una de las primeras veces que intenté poner en palabras todo lo que significaba verte dar este paso tan grande.\n\nSabía que entrar a la Escuela de Especialidades y luchar por tu sueño no iba a ser fácil, que vendrían días largos, distancia y momentos en los que te iba a extrañar más de lo que podía decir. Pero desde ese día entendí que amarte también era apoyarte, incluso desde lejos.\n\nEsta primera carta en formato documento queda aquí como el punto de partida de nuestra bitácora: para que siempre recuerdes que desde el minuto uno estuve orgullosa de ti.`,
+        firma: 'No sabía cuánto te iba a extrañar ese día... Te amo ❤️',
+        enlaceExterno: '', // Aquí puedes pegar el link de Google Drive de tu PDF si quieres
+        imagenFlyer: ''
+      },
+      {
+        id: 'entrega-02',
+        numero: 'Entrega #02',
+        fecha: 'Segunda Entrega • Formato Flyer',
+        tipo: 'flyer',
+        insignia: 'Formato Flyer / Afiche',
+        titulo: 'Contando los días para volver a verte',
+        resumen: 'Aquel flyer especial que te mandé cuando más te extrañaba, pensado como un pequeño afiche de ánimo para tu semana.',
+        contenido: `PARA TI, MI AVIADOR FAVORITO\n\nCada semana que pasa lejos solo me confirma que todo vale la pena. Ver tu esfuerzo, tu uniforme y la pasión con la que construyes tu futuro me llena el corazón de orgullo.\n\nCuando tengas un día pesado, mira este afiche y acuérdate de que aquí afuera hay alguien contando los minutos para abrazarte en tu próximo franco.`,
+        firma: 'Cada vez que te veo, confirmo que todo vale la pena 🫶🏻',
+        enlaceExterno: '', // Aquí puedes pegar el link de Canva/Drive de tu Flyer si quieres
+        imagenFlyer: ''
+      },
+      {
+        id: 'entrega-03',
+        numero: 'Entrega #03',
+        fecha: '12 de Diciembre • Día del Aviador',
+        tipo: 'carta',
+        insignia: 'Nueva • Edición Día del Aviador',
+        titulo: 'Feliz Día del Aviador, mi amor',
+        resumen: 'Hacía tiempo no te mandaba una de estas entregas, y no podía dejar pasar este 12 de diciembre sin celebrar lo lejos que has llegado.',
+        contenido: `Feliz Día del Aviador, mi vida.\n\nHacía mucho tiempo que no te enviaba una de estas entregas, así que decidí crear este rincón solo para nosotros, para reunir las cartas de antes y todas las que te seguiré escribiendo.\n\nHoy, 12 de diciembre, quiero decirte lo inmensamente orgullosa que estoy de ti. De tu disciplina, de tu entrega en la Escuela de Especialidades y de la persona maravillosa en la que te estás convirtiendo sin dejar nunca de ser el hombre tierno y atento del que me enamoré.\n\nQue este día sea solo el comienzo de muchos cielos conquistados. Yo siempre voy a estar aquí, admirándote y eligiéndote todos los días.`,
+        firma: 'Te elegiría todos los días. Feliz Día del Aviador ✈️❤️',
+        enlaceExterno: '',
+        imagenFlyer: ''
+      }
+    ];
+
+    let entregas = [];
+    let filtroActual = 'todas';
+
+    // Configuración por defecto del reto inicial (editable en Modo Editora)
+    const RETO_INICIAL = {
+      pregunta: '¿Qué día y mes comenzó nuestra historia?',
+      dia: '23',
+      mes: '01',
+      pista: 'Piensa en ese día especial que cambió todo para nosotros (como en la diapositiva 3 de nuestra historia)...'
+    };
+
+    let configReto = { ...RETO_INICIAL };
+
+    // Poblar los selectores de días (01 al 31)
+    function poblarSelectoresDias() {
+      const selectDia = document.getElementById('select-dia');
+      const configDia = document.getElementById('config-dia');
+      for (let d = 1; d <= 31; d++) {
+        const valor = String(d).padStart(2, '0');
+        const opt1 = document.createElement('option');
+        opt1.value = valor;
+        opt1.textContent = valor;
+        selectDia.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = valor;
+        opt2.textContent = valor;
+        configDia.appendChild(opt2);
+      }
+    }
+
+    // Cargar entregas y configuración del reto guardadas
+    function inicializarDatos() {
+      poblarSelectoresDias();
+      try {
+        const guardadas = localStorage.getItem('bitacora_entregas_fach_v1');
+        if (guardadas) {
+          entregas = JSON.parse(guardadas);
+        } else {
+          entregas = [...ENTREGAS_INICIALES];
+          guardarEnStorage();
+        }
+
+        const retoGuardado = localStorage.getItem('bitacora_reto_fach_v1');
+        if (retoGuardado) {
+          configReto = JSON.parse(retoGuardado);
+        }
+      } catch (e) {
+        entregas = [...ENTREGAS_INICIALES];
+      }
+      aplicarConfigRetoEnUI();
+      renderizarEntregas();
+    }
+
+    function aplicarConfigRetoEnUI() {
+      document.getElementById('texto-pregunta-secreta').textContent = configReto.pregunta;
+      document.getElementById('texto-pista-secreta').textContent = configReto.pista;
+      document.getElementById('config-pregunta').value = configReto.pregunta;
+      document.getElementById('config-dia').value = configReto.dia;
+      document.getElementById('config-mes').value = configReto.mes;
+      document.getElementById('config-pista').value = configReto.pista;
+    }
+
+    // Lógica de verificación de la fecha secreta al iniciar
+    document.getElementById('form-verificar-fecha').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const diaElegido = document.getElementById('select-dia').value;
+      const mesElegido = document.getElementById('select-mes').value;
+      const tarjeta = document.getElementById('tarjeta-checkin');
+      const cajaPista = document.getElementById('caja-pista');
+      const cajaExito = document.getElementById('caja-exito');
+
+      if (diaElegido === configReto.dia && mesElegido === configReto.mes) {
+        // ¡Acertó!
+        cajaPista.classList.add('hidden');
+        cajaExito.classList.remove('hidden');
+        lanzarConfetiSalvia();
+
+        setTimeout(() => {
+          const pantallaBloqueo = document.getElementById('pantalla-bloqueo');
+          const contenidoBitacora = document.getElementById('contenido-bitacora');
+          pantallaBloqueo.style.opacity = '0';
+          pantallaBloqueo.style.pointerEvents = 'none';
+
+          setTimeout(() => {
+            pantallaBloqueo.classList.add('hidden');
+            contenidoBitacora.classList.remove('hidden');
+            contenidoBitacora.classList.add('flex');
+          }, 500);
+        }, 1100);
+      } else {
+        // Se equivocó: mostrar pista cariñosa y vibrar suavemente
+        cajaPista.classList.remove('hidden');
+        tarjeta.classList.remove('animate-shake');
+        void tarjeta.offsetWidth; // Reiniciar animación
+        tarjeta.classList.add('animate-shake');
+      }
+    });
+
+    // Confeti sutil en los colores del PPT (salvia, bronce dorado, crema)
+    function lanzarConfetiSalvia() {
+      const colores = ['#8C9A76', '#6B7B58', '#B09866', '#D4C39B', '#E6ECE0'];
+      for (let i = 0; i < 42; i++) {
+        const pieza = document.createElement('div');
+        pieza.className = 'confetti-piece rounded-sm';
+        pieza.style.left = Math.random() * 100 + 'vw';
+        pieza.style.width = (Math.random() * 7 + 5) + 'px';
+        pieza.style.height = (Math.random() * 10 + 6) + 'px';
+        pieza.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+        pieza.style.animationDelay = (Math.random() * 0.45) + 's';
+        document.body.appendChild(pieza);
+        setTimeout(() => pieza.remove(), 3100);
+      }
+    }
+
+    function guardarEnStorage() {
+      try {
+        localStorage.setItem('bitacora_entregas_fach_v1', JSON.stringify(entregas));
+      } catch (e) {
+        mostrarToast('Nota: La imagen es muy pesada para guardarse localmente, usa mejor un enlace.');
+      }
+    }
+
+    // Mostrar notificación sutil en pantalla (nunca alert)
+    function mostrarToast(texto) {
+      const toast = document.getElementById('toast-mensaje');
+      document.getElementById('toast-texto').textContent = texto;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    // Filtrar tarjetas por tipo
+    function filtrarEntregas(tipo) {
+      filtroActual = tipo;
+      document.querySelectorAll('.btn-filtro').forEach(btn => {
+        if (btn.dataset.filtro === tipo) {
+          btn.classList.remove('bg-crema', 'text-tierraSuave');
+          btn.classList.add('bg-salviaOscuro', 'text-pergamino');
+        } else {
+          btn.classList.add('bg-crema', 'text-tierraSuave');
+          btn.classList.remove('bg-salviaOscuro', 'text-pergamino');
+        }
+      });
+      renderizarEntregas();
+    }
+
+    // Renderizar las tarjetas en el grid principal
+    function renderizarEntregas() {
+      const grid = document.getElementById('grid-entregas');
+      const filtradas = filtroActual === 'todas'
+        ? entregas
+        : entregas.filter(e => e.tipo === filtroActual);
+
+      document.getElementById('contador-entregas').textContent = filtradas.length;
+
+      if (filtradas.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-crema/50 rounded-3xl border border-dashed border-salvia/50">
+            <p class="font-cursiva text-3xl text-salviaOscuro mb-1">Aún no hay entregas en esta categoría</p>
+            <p class="text-xs text-tierraSuave">Puedes agregar una nueva desde el botón inferior cuando quieras.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtradas.map((item, idx) => {
+        const esDestacada = item.id === 'entrega-03' || idx === entregas.length - 1;
+        const iconoTipo = item.tipo === 'pdf'
+          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`
+          : item.tipo === 'flyer'
+          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
+          : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`;
+
+        return `
+          <article onclick="abrirEntregaPorId('${item.id}')"
+            class="card-papel cursor-pointer rounded-3xl p-6 border ${esDestacada ? 'border-salvia border-2' : 'border-cremaOscuro'} flex flex-col justify-between relative group">
+
+            <!-- Sello postal en esquina superior derecha -->
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide ${esDestacada ? 'bg-salviaOscuro text-pergamino' : 'bg-salviaClaro text-salviaOscuro'}">
+                ${iconoTipo}
+                <span>${item.insignia || item.numero}</span>
+              </div>
+
+              <div class="sello-postal px-2.5 py-1 rounded-lg text-[10px] font-semibold text-salviaOscuro uppercase tracking-wider shrink-0">
+                ${item.numero}
+              </div>
+            </div>
+
+            <!-- Título y resumen -->
+            <div class="mb-5">
+              <p class="text-[11px] font-medium text-bronce uppercase tracking-wider mb-1">${item.fecha}</p>
+              <h3 class="font-cursiva text-3xl text-tierra group-hover:text-salviaOscuro transition leading-snug mb-2">
+                ${item.titulo}
+              </h3>
+              <p class="text-xs sm:text-sm text-tierraSuave line-clamp-3 leading-relaxed">
+                ${item.resumen || item.contenido}
+              </p>
+            </div>
+
+            <!-- Pie de tarjeta -->
+            <div class="pt-3 border-t border-cremaOscuro/80 flex items-center justify-between text-xs font-semibold text-salviaOscuro">
+              <span class="group-hover:underline flex items-center gap-1">
+                Abrir entrega completa
+                <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+
+              ${item.id.startsWith('custom-') ? `
+                <button onclick="event.stopPropagation(); eliminarEntrega('${item.id}')" class="text-[11px] text-tierraSuave hover:text-red-700 px-2 py-0.5 rounded">
+                  Borrar
+                </button>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Abrir modal con el diseño específico según sea PDF, Flyer o Carta
+    function abrirEntregaPorId(id) {
+      const item = entregas.find(e => e.id === id);
+      if (!item) return;
+
+      document.getElementById('modal-badge-numero').textContent = item.numero;
+      document.getElementById('modal-badge-tipo').textContent = item.insignia || item.tipo.toUpperCase();
+
+      const parrafosHtml = item.contenido
+        .split('\n')
+        .filter(p => p.trim() !== '')
+        .map(p => `<p class="mb-4">${p}</p>`)
+        .join('');
+
+      let bloqueVisual = '';
+
+      // Si subió imagen del flyer
+      if (item.imagenFlyer) {
+        bloqueVisual += `
+          <div class="mb-6 rounded-2xl overflow-hidden border border-cremaOscuro shadow-md bg-white">
+            <img src="${item.imagenFlyer}" alt="${item.titulo}" class="w-full h-auto object-contain max-h-96 mx-auto">
+          </div>
+        `;
+      }
+
+      // Si pegó un enlace externo a PDF o Canva/Drive
+      if (item.enlaceExterno) {
+        bloqueVisual += `
+          <div class="mb-6 p-4 rounded-2xl bg-salviaClaro/70 border border-salvia/40 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+            <div class="text-xs text-tierra">
+              <p class="font-bold text-salviaOscuro">Archivo original adjunto</p>
+              <p class="text-tierraSuave">Puedes abrir el documento/diseño original en una pestaña nueva.</p>
+            </div>
+            <a href="${item.enlaceExterno}" target="_blank" rel="noopener noreferrer"
+              class="w-full sm:w-auto text-center px-4 py-2 rounded-xl bg-salviaOscuro hover:bg-tierra text-pergamino text-xs font-semibold transition shadow-sm shrink-0">
+              Ver archivo original ↗
+            </a>
+          </div>
+        `;
+      }
+
+      const cuerpoModal = document.getElementById('modal-contenido-cuerpo');
+
+      if (item.tipo === 'flyer') {
+        // Diseño visual tipo Afiche / Flyer enmarcado como en su PPT
+        cuerpoModal.innerHTML = `
+          <div class="rounded-3xl bg-gradient-to-b from-salviaClaro/60 via-pergamino to-crema border-2 border-salvia/40 p-6 sm:p-8 text-center relative shadow-inner">
+            <div class="inline-block px-3 py-1 rounded-full bg-pergamino border border-salvia/40 text-[11px] font-bold uppercase tracking-widest text-salviaOscuro mb-3">
+              ${item.fecha}
+            </div>
+            <h2 class="font-cursiva text-4xl sm:text-5xl text-salviaOscuro mb-5 leading-tight">${item.titulo}</h2>
+    // Funciones del Modal de Editora (para que ella agregue sus cartas o edite el reto)
+    function abrirModalEditora() {
+      const siguienteNum = String(entregas.length + 1).padStart(2, '0');
+      document.getElementById('input-numero').value = `Entrega #${siguienteNum}`;
+      aplicarConfigRetoEnUI();
+      cambiarTabEditora('cartas');
+      document.getElementById('modal-editora').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function cambiarTabEditora(tab) {
+      const formCartas = document.getElementById('form-nueva-entrega');
+      const formReto = document.getElementById('form-config-reto');
+      const btnCartas = document.getElementById('tab-btn-cartas');
+      const btnReto = document.getElementById('tab-btn-reto');
+
+      if (tab === 'cartas') {
+        formCartas.classList.remove('hidden');
+        formReto.classList.add('hidden');
+        btnCartas.className = 'px-4 py-2 rounded-t-xl text-xs font-bold bg-pergamino text-salviaOscuro border-t border-x border-cremaOscuro -mb-[1px]';
+        btnReto.className = 'px-4 py-2 rounded-t-xl text-xs font-semibold text-tierraSuave hover:text-tierra';
+      } else {
+        formCartas.classList.add('hidden');
+        formReto.classList.remove('hidden');
+        btnReto.className = 'px-4 py-2 rounded-t-xl text-xs font-bold bg-pergamino text-salviaOscuro border-t border-x border-cremaOscuro -mb-[1px]';
+        btnCartas.className = 'px-4 py-2 rounded-t-xl text-xs font-semibold text-tierraSuave hover:text-tierra';
+      }
+    }
+
+    // Guardar configuración de la fecha secreta
+    document.getElementById('form-config-reto').addEventListener('submit', function(e) {
+      e.preventDefault();
+      configReto = {
+        pregunta: document.getElementById('config-pregunta').value.trim(),
+        dia:document.getElementById('config-dia').value,
+        mes:document.getElementById('config-mes').value,
+        pista: document.getElementById('config-pista').value.trim()
+      };
+      try {
+        localStorage.setItem('bitacora_reto_fach_v1', JSON.stringify(configReto));
+      } catch (err) {}
+      aplicarConfigRetoEnUI();
+      mostrarToast('¡Fecha secreta actualizada! Guárdala también en el respaldo si subes la web.');
+    });
+
+    // Probar cómo se ve la pantalla de bloqueo
+    function probarPantallaBloqueo() {
+      cerrarModalEditora();
+      const pantallaBloqueo = document.getElementById('pantalla-bloqueo');
+      const contenidoBitacora = document.getElementById('contenido-bitacora');
+      document.getElementById('caja-exito').classList.add('hidden');
+      document.getElementById('caja-pista').classList.add('hidden');
+      document.getElementById('select-dia').value = '';
+      document.getElementById('select-mes').value = '';
+
+      contenidoBitacora.classList.add('hidden');
+      contenidoBitacora.classList.remove('flex');
+      pantallaBloqueo.classList.remove('hidden');
+      pantallaBloqueo.style.opacity = '1';
+      pantallaBloqueo.style.pointerEvents = 'auto';
+    }
+
+    function cerrarModalEditora() {
+      document.getElementById('modal-editora').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function toggleCamposEspeciales() {
+      // Mantiene visible el campo de enlace/imagen por si quiere adjuntar algo en cualquier formato
+    }
+
+    // Guardar nueva entrega desde el formulario
+    document.getElementById('form-nueva-entrega').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const numero = document.getElementById('input-numero').value.trim();
+      const fecha = document.getElementById('input-fecha').value.trim();
+      const tipo = document.getElementById('input-tipo').value;
+      const insigniaInput = document.getElementById('input-insignia').value.trim();
+      const titulo = document.getElementById('input-titulo').value.trim();
+      const enlaceExterno = document.getElementById('input-enlace').value.trim();
+      const contenido = document.getElementById('input-contenido').value.trim();
+      const firma = document.getElementById('input-firma').value.trim();
+      const archivoImagen = document.getElementById('input-imagen-archivo').files[0];
+
+      const insigniaPorDefecto = tipo === 'pdf'
+        ? 'Formato Documento / PDF'
+        : tipo === 'flyer'
+        ? 'Formato Flyer / Afiche'
+        : 'Nueva Entrega';
+
+      const finalizarGuardado = (imagenBase64) => {
+        const nueva = {
+          id: 'custom-' + Date.now(),
+          numero,
+          fecha,
+          tipo,
+          insignia: insigniaInput || insigniaPorDefecto,
+          titulo,
+          resumen: contenido.slice(0, 140) + (contenido.length > 140 ? '...' : ''),
+          contenido,
+          firma,
+          enlaceExterno,
+          imagenFlyer: imagenBase64 || ''
+        };
+
+        entregas.push(nueva);
+        guardarEnStorage();
+        renderizarEntregas();
+        cerrarModalEditora();
+        this.reset();
+        mostrarToast('¡Entrega agregada! Ahora puedes abrirla y avisarle por WhatsApp o correo.');
+        setTimeout(() => abrirEntregaPorId(nueva.id), 350);
+      };
+
+      if (archivoImagen) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          finalizarGuardado(ev.target.result);
+        };
+        reader.readAsDataURL(archivoImagen);
+      } else {
+        finalizarGuardado('');
+      }
+    });
+
+    function eliminarEntrega(id) {
+      entregas = entregas.filter(e => e.id !== id);
+      guardarEnStorage();
+      renderizarEntregas();
+      mostrarToast('Entrega eliminada.');
+    }
+
+    // Copiar el bloque de código actualizado para que ella pueda dejarlo fijo en su HTML si lo sube a internet
+    function exportarCodigoEntregas() {
+      const textoCodigo = `const RETO_INICIAL = ${JSON.stringify(configReto, null, 2)};\n\nconst ENTREGAS_INICIALES = ${JSON.stringify(entregas, null, 2)};`;
+      const area = document.createElement('textarea');
+      area.value = textoCodigo;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      document.body.removeChild(area);
+      mostrarToast('¡Código de cartas y fecha secreta copiado!');
+    }
+
+    // Cerrar modales al hacer clic fuera del cuadro
+    document.getElementById('modal-lectura').addEventListener('click', function(e) {
+      if (e.target === this) cerrarModalLectura();
+    });
+    document.getElementById('modal-editora').addEventListener('click', function(e) {
+      if (e.target === this) cerrarModalEditora();
+    });
+
+    window.onload = inicializarDatos;
+  </script>
+</body>
+</html>
